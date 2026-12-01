@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d0b">
+<title>FlowSense | Veltrix Robotic</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--bg:#090d13;--panel:#111923;--panel2:#172331;--line:#29394a;--text:#edf4ff;--muted:#93a4b8;--green:#a6ff4d;--green2:#5fe08b;--amber:#ffbd59;--red:#ff6b78;--blue:#54baff;--cyan:#42e4df;--violet:#b59aff;--pink:#ff83b7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#14283a 0%,transparent 38%),radial-gradient(ellipse at 90% 8%,#25203b 0%,transparent 35%),var(--bg);color:var(--text);font:14px/1.45 Inter,Segoe UI,Arial,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px clamp(16px,3vw,42px);border-bottom:1px solid var(--line);background:#090e16e8;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:13px}.logo{width:42px;height:42px;border:1px solid #536c88;border-radius:12px;display:grid;place-items:center;color:var(--cyan);font-weight:900;font-size:19px;box-shadow:0 0 24px #42e4df20}.brand h1{font-size:17px;margin:0;letter-spacing:.11em}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.18em;margin-top:3px}
+.head-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--muted);font-size:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-right:7px}.online .dot{background:var(--green);box-shadow:0 0 10px var(--green)}.offline .dot{background:var(--red)}
+button{background:linear-gradient(135deg,var(--cyan),var(--blue));color:#07121a;border:0;border-radius:9px;padding:9px 14px;font-weight:800;cursor:pointer}button.secondary{background:#1a2635;color:var(--text);border:1px solid var(--line)}button:hover{filter:brightness(1.08)}
+main{max-width:1600px;margin:auto;padding:24px clamp(14px,3vw,42px) 50px}.intro{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:8px 0 22px}.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:.2em;font-weight:800}.intro h2{font-size:clamp(24px,3vw,34px);margin:5px 0 4px}.intro p{margin:0;color:var(--muted)}.lastseen{text-align:right;color:var(--muted);font-size:12px}
+.section-title{font-size:12px;letter-spacing:.15em;color:#b9c9dc;text-transform:uppercase;margin:25px 0 12px;display:flex;align-items:center;gap:10px}.section-title:after{content:"";height:1px;background:var(--line);flex:1}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card{background:linear-gradient(145deg,#172332,#101722);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0;box-shadow:0 10px 30px #0003;transition:transform .2s,border-color .2s,box-shadow .2s;position:relative;overflow:hidden}.card:hover{transform:translateY(-2px);border-color:#526b83;box-shadow:0 12px 34px #0005}.metric-label{color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase}.metric-value{font-size:clamp(22px,2.4vw,30px);font-weight:750;margin:9px 0 3px;letter-spacing:-.04em;overflow-wrap:anywhere}.unit{font-size:13px;color:var(--muted);font-weight:500;letter-spacing:0}.metric-foot{font-size:11px;color:var(--muted)}.accent{color:var(--cyan)}.amber{color:var(--amber)}.blue{color:var(--blue)}.red{color:var(--red)}
+.tone-air{--tone:var(--amber)}.tone-water{--tone:var(--cyan)}.tone-power{--tone:var(--violet)}.tone-light{--tone:var(--blue)}.tone-imu{--tone:var(--pink)}
+.metric-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--tone);box-shadow:0 0 15px var(--tone)}.metric-card .metric-value{color:var(--tone)}.metric-card .metric-foot:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--tone);margin:0 6px 1px 0}
+.two{display:grid;grid-template-columns:1.5fr 1fr;gap:12px}.chart-card{min-height:300px}.chart-wrap{height:235px;position:relative;margin-top:12px}.chart-card canvas{width:100%!important;height:100%!important}
+.data-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.data-item{background:#0b131e;border:1px solid #26394d;border-radius:9px;padding:11px;min-width:0}.data-item span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.08em}.data-item strong{display:block;margin-top:5px;font-size:14px;overflow-wrap:anywhere}
+.table-wrap{overflow:auto}.table{width:100%;border-collapse:collapse;font-size:12px}.table td{padding:9px 8px;border-bottom:1px solid #26394d}.table td:first-child{color:var(--muted)}.table td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.command{display:grid;grid-template-columns:1fr 1fr;gap:12px}.command textarea{width:100%;min-height:120px;background:#080f18;color:#d7eaff;border:1px solid var(--line);border-radius:9px;padding:12px;font:12px/1.5 ui-monospace,Consolas,monospace;resize:vertical}.command pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080f18;border:1px solid var(--line);border-radius:9px;padding:12px;min-height:120px;color:#b7c9bd;font-size:11px}
+.chart-popup{position:fixed;z-index:20;display:none;min-width:220px;max-width:min(340px,calc(100vw - 28px));background:#111c2aee;border:1px solid #55718e;border-radius:13px;padding:14px;box-shadow:0 18px 55px #0009;backdrop-filter:blur(16px);pointer-events:none}.chart-popup.show{display:block}.chart-popup h4{margin:0 0 4px;font-size:12px;color:#dbeaff}.chart-popup .popup-time{font-size:11px;color:var(--muted);margin-bottom:10px}.popup-row{display:flex;justify-content:space-between;gap:18px;padding:5px 0;border-top:1px solid #2a3b4e;font-size:12px}.popup-row span{color:var(--muted)}.popup-row strong{font-variant-numeric:tabular-nums}.chart-hint{color:var(--muted);font-size:10px;margin-top:5px}
+footer{color:var(--muted);font-size:11px;text-align:center;padding:28px 10px 0}.error{color:var(--amber);font-size:12px;margin-top:8px}.muted{color:var(--muted)}.small-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:1050px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}.data-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){header{padding:13px}.brand h1{font-size:14px}.head-right{gap:6px}.pill{padding:6px 9px}.intro{align-items:start;flex-direction:column}.lastseen{text-align:left}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card{padding:12px}.metric-value{font-size:22px}.data-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.command{grid-template-columns:1fr}.chart-card{min-height:270px}}
+
+.control-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.control-tile{background:#0b1522;border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}
+.control-tile label{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px}
+.control-tile input{width:100%;box-sizing:border-box;background:#070e17;color:var(--text);border:1px solid #38516a;border-radius:8px;padding:10px;font:600 16px ui-monospace,monospace;outline:none}
+.control-tile input:focus{border-color:var(--cyan);box-shadow:0 0 0 2px #42d9e522}
+.control-tile button{width:100%;margin-top:9px}
+.control-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.control-status{font-size:11px;color:var(--muted);margin-top:8px;min-height:15px}
+.calibration-panel{display:flex;justify-content:space-between;gap:16px;align-items:center;background:#111d2b;border:1px solid #e879a455;border-radius:12px;padding:15px;margin-bottom:12px}
+.calibration-panel strong{display:block;margin-bottom:5px;color:#f1a0c0}
+@media(max-width:800px){.control-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.control-grid{grid-template-columns:1fr}.calibration-panel{align-items:flex-start;flex-direction:column}}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">V</div><div><h1>VELTRIX ROBOTIC</h1><small>FLOWSENSE MONITORING</small></div></div>
+  <div class="head-right">
+    <span id="connection" class="pill"><i class="dot"></i>Checking device</span>
+    <span class="pill" id="apiState">API: connecting</span>
+    <button class="secondary" id="refreshBtn">↻ Refresh</button>
+  </div>
+</header>
+<main>
+  <div class="intro">
+    <div><div class="eyebrow">ENVIRONMENTAL & WATER MONITORING</div><h2>FlowSense Dashboard</h2><p>Live telemetry · FLOWSENSE-001 · 4G / MQTT</p></div>
+    <div class="lastseen">Last data received<br><strong id="lastSeen" style="color:var(--text)">—</strong><br><span id="firmware">Firmware —</span></div>
+  </div>
+
+  <div class="section-title">Environmental conditions</div>
+  <div class="grid">
+    <div class="card metric-card tone-air"><div class="metric-label">Air temperature</div><div class="metric-value" id="temperature">— <span class="unit">°C</span></div><div class="metric-foot">BME280</div></div>
+    <div class="card metric-card tone-air"><div class="metric-label">Relative humidity</div><div class="metric-value" id="humidity">— <span class="unit">%</span></div><div class="metric-foot">BME280</div></div>
+    <div class="card metric-card tone-air"><div class="metric-label">Atmospheric pressure</div><div class="metric-value" id="pressure">— <span class="unit">hPa</span></div><div class="metric-foot">Barometric pressure</div></div>
+    <div class="card metric-card tone-air"><div class="metric-label">Estimated altitude</div><div class="metric-value" id="altitude">— <span class="unit">m</span></div><div class="metric-foot">Calculated from pressure</div></div>
+  </div>
+
+  <div class="section-title">Water monitoring</div>
+  <div class="grid">
+    <div class="card metric-card tone-water"><div class="metric-label">Water depth</div><div class="metric-value" id="waterDepth">— <span class="unit">cm</span></div><div class="metric-foot" id="waterDepthMm">— mm raw depth</div></div>
+    <div class="card metric-card tone-water"><div class="metric-label">Water motion index</div><div class="metric-value" id="motion">—</div><div class="metric-foot">IMU-derived index</div></div>
+    <div class="card metric-card tone-water"><div class="metric-label">Water state</div><div class="metric-value accent" id="waterState">—</div><div class="metric-foot">Motion classification</div></div>
+    <div class="card metric-card tone-water"><div class="metric-label">Water-level offset</div><div class="metric-value" id="offset">— <span class="unit">mm</span></div><div class="metric-foot">Configured offset</div></div>
+  </div>
+
+  <div class="section-title">Power & light</div>
+  <div class="grid">
+    <div class="card metric-card tone-power"><div class="metric-label">Battery voltage</div><div class="metric-value" id="battery">— <span class="unit">V</span></div><div class="metric-foot">Battery ADC</div></div>
+    <div class="card metric-card tone-power"><div class="metric-label">Current</div><div class="metric-value" id="current">— <span class="unit">mA</span></div><div class="metric-foot">INA219</div></div>
+    <div class="card metric-card tone-power"><div class="metric-label">Power</div><div class="metric-value" id="power">— <span class="unit">mW</span></div><div class="metric-foot">Measured power</div></div>
+    <div class="card metric-card tone-light"><div class="metric-label">Ambient light</div><div class="metric-value" id="lux">— <span class="unit">lux</span></div><div class="metric-foot">TSL2561</div></div>
+  </div>
+
+  <div class="section-title">24-hour history</div>
+  <div class="two">
+    <div class="card chart-card"><div class="metric-label">Temperature & humidity</div><div class="chart-wrap"><canvas id="envChart"></canvas></div><div class="chart-hint">Tap / click a point to inspect its value and timestamp</div><div id="historyMsg" class="metric-foot">Loading 24-hour history…</div></div>
+    <div class="card chart-card"><div class="metric-label">Water depth & motion index</div><div class="chart-wrap"><canvas id="waterChart"></canvas></div><div class="chart-hint">Tap / click a point to inspect its value and timestamp</div></div>
+  </div>
+  <div class="two" style="margin-top:12px">
+    <div class="card chart-card"><div class="metric-label">Battery voltage</div><div class="chart-wrap"><canvas id="batteryChart"></canvas></div><div class="chart-hint">Tap / click a point to inspect its value and timestamp</div></div>
+    <div class="card chart-card"><div class="metric-label">Pressure & ambient light</div><div class="chart-wrap"><canvas id="pressureChart"></canvas></div><div class="chart-hint">Tap / click a point to inspect its value and timestamp</div></div>
+  </div>
+
+  <div class="section-title">IMU telemetry</div>
+  <div class="two">
+    <div class="card"><div class="metric-label" style="margin-bottom:12px">Accelerometer · g</div><div class="data-grid">
+      <div class="data-item"><span>Accel X</span><strong id="ax">—</strong></div><div class="data-item"><span>Accel Y</span><strong id="ay">—</strong></div><div class="data-item"><span>Accel Z</span><strong id="az">—</strong></div>
+    </div></div>
+    <div class="card"><div class="metric-label" style="margin-bottom:12px">Gyroscope · °/s</div><div class="data-grid">
+      <div class="data-item"><span>Gyro X</span><strong id="gx">—</strong></div><div class="data-item"><span>Gyro Y</span><strong id="gy">—</strong></div><div class="data-item"><span>Gyro Z</span><strong id="gz">—</strong></div>
+    </div><div class="metric-foot" style="margin-top:12px">IMU temperature: <strong id="imuTemp">—</strong> °C</div></div>
+  </div>
+
+  <div class="section-title">Electrical measurements & configuration</div>
+  <div class="two">
+    <div class="card"><div class="metric-label" style="margin-bottom:12px">INA219 electrical data</div><div class="data-grid">
+      <div class="data-item"><span>Bus voltage</span><strong id="bus">— V</strong></div><div class="data-item"><span>Load voltage</span><strong id="load">— V</strong></div><div class="data-item"><span>Power</span><strong id="power2">— mW</strong></div>
+    </div></div>
+    <div class="card"><div class="metric-label" style="margin-bottom:12px">Water motion thresholds</div><div class="table-wrap"><table class="table" id="thresholdTable"><tr><td>Calm</td><td>—</td></tr><tr><td>Ripple</td><td>—</td></tr><tr><td>Moderate</td><td>—</td></tr><tr><td>Strong</td><td>—</td></tr></table></div></div>
+  </div>
+  <div class="card" style="margin-top:12px"><div class="metric-label" style="margin-bottom:12px">Sensor calibration offsets</div><div class="data-grid">
+    <div class="data-item"><span>Accel X</span><strong id="cax">—</strong></div><div class="data-item"><span>Accel Y</span><strong id="cay">—</strong></div><div class="data-item"><span>Accel Z</span><strong id="caz">—</strong></div>
+    <div class="data-item"><span>Gyro X</span><strong id="cgx">—</strong></div><div class="data-item"><span>Gyro Y</span><strong id="cgy">—</strong></div><div class="data-item"><span>Gyro Z</span><strong id="cgz">—</strong></div>
+  </div></div>
+
+  <div class="section-title">Device calibration & threshold control</div>
+  <div class="card" style="margin-bottom:12px">
+    <div class="calibration-panel">
+      <div><strong>IMU calibration</strong><div class="metric-foot">Keep the FlowSense device completely still on a stable, level surface while calibration runs (approximately 10 seconds).</div><div id="calibrationStatus" class="control-status">Ready</div></div>
+      <button id="calibrateBtn" style="background:linear-gradient(135deg,#b94c7d,#e879a4);color:#fff">⚙ Start calibration</button>
+    </div>
+    <div class="metric-label" style="margin:2px 0 12px">Water motion thresholds · save each value independently</div>
+    <div class="control-grid">
+      <div class="control-tile"><label for="threshold-calm">Calm</label><input id="threshold-calm" type="number" min="0" step="0.1" value="10"><button class="secondary save-threshold" data-threshold="calm">Save Calm</button><div id="status-calm" class="control-status"></div></div>
+      <div class="control-tile"><label for="threshold-ripple">Ripple</label><input id="threshold-ripple" type="number" min="0" step="0.1" value="30"><button class="secondary save-threshold" data-threshold="ripple">Save Ripple</button><div id="status-ripple" class="control-status"></div></div>
+      <div class="control-tile"><label for="threshold-moderate">Moderate</label><input id="threshold-moderate" type="number" min="0" step="0.1" value="60"><button class="secondary save-threshold" data-threshold="moderate">Save Moderate</button><div id="status-moderate" class="control-status"></div></div>
+      <div class="control-tile"><label for="threshold-strong">Strong</label><input id="threshold-strong" type="number" min="0" step="0.1" value="100"><button class="secondary save-threshold" data-threshold="strong">Save Strong</button><div id="status-strong" class="control-status"></div></div>
+    </div>
+    <div class="metric-foot" style="margin-top:12px">Thresholds must remain in ascending order: Calm &lt; Ripple &lt; Moderate &lt; Strong. Values are stored by the device in its preferences.</div>
+  </div>
+
+  <div class="section-title">Advanced device command</div>
+  <div class="card command">
+    <div><div class="metric-label" style="margin-bottom:9px">Send command · POST JSON</div>
+      <textarea id="commandBody" spellcheck="false">{}</textarea>
+      <div class="small-actions" style="margin-top:10px"><button id="sendCommand">Send command</button><span class="metric-foot">Enter the command JSON format expected by your Veltrix server.</span></div>
+      <div id="commandError" class="error"></div>
+    </div>
+    <div><div class="metric-label" style="margin-bottom:9px">Server response</div><pre id="commandResponse">No command sent.</pre></div>
+  </div>
+  <footer>VELTRIX ROBOTIC · FLOWSENSE · Live refresh every 1 second · Times shown in local browser time</footer>
+</main>
+<div id="chartPopup" class="chart-popup"><h4 id="popupTitle">Selected reading</h4><div id="popupTime" class="popup-time"></div><div id="popupRows"></div></div>
+<script>
+const API={
+ latest:'https://api.veltrixrobotic.com/api/flowsense001/latest',
+ history:'https://api.veltrixrobotic.com/api/flowsense001/history?hours=24',
+ status:'https://api.veltrixrobotic.com/api/flowsense001/status',
+ command:'https://api.veltrixrobotic.com/api/flowsense001/command'
+};
+const $=id=>document.getElementById(id);
+const fmt=(v,d=2)=>v===null||v===undefined||v===''||!Number.isFinite(Number(v))?'—':Number(v).toFixed(d);
+const set=(id,v)=>$(id).textContent=(v===null||v===undefined?'—':v);
+const time=v=>{if(!v)return '—';const d=new Date(v);return isNaN(d)?String(v):d.toLocaleString();};
+let charts={};
+function showChartPopup(chart, elements, chartId){
+ if(!elements.length)return;
+ const index=elements[0].index, label=chart.data.labels[index]??'Selected record';
+ const titleMap={envChart:'Environmental reading',waterChart:'Water monitoring reading',batteryChart:'Battery reading',pressureChart:'Pressure & light reading'};
+ $('popupTitle').textContent=titleMap[chartId]||'Selected reading';$('popupTime').textContent=label;
+ $('popupRows').innerHTML=chart.data.datasets.map(ds=>{const value=ds.data[index];if(value===null||value===undefined)return '';return `<div class="popup-row"><span>${ds.label}</span><strong style="color:${ds.borderColor}">${Number(value).toFixed(2)}</strong></div>`;}).join('');
+ const popup=$('chartPopup'), rect=chart.canvas.getBoundingClientRect(), point=chart.getDatasetMeta(elements[0].datasetIndex).data[index].getProps(['x','y'],true);
+ popup.classList.add('show');let x=rect.left+point.x+12,y=rect.top+point.y+12;
+ popup.style.left=Math.max(8,Math.min(x,window.innerWidth-popup.offsetWidth-12))+'px';popup.style.top=Math.max(8,Math.min(y,window.innerHeight-popup.offsetHeight-12))+'px';
+}
+function makeChart(id,sets){
+ if(!window.Chart)return;
+ if(charts[id])charts[id].destroy();
+ charts[id]=new Chart($(id),{type:'line',data:{labels:[],datasets:sets.map(s=>({label:s.label,data:[],borderColor:s.color,backgroundColor:s.color+'22',borderWidth:2,pointRadius:0,tension:.25,spanGaps:true,yAxisID:s.axis||'y'}))},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},onClick:(event,elements,chart)=>{const found=chart.getElementsAtEventForMode(event,'index',{intersect:false},true);showChartPopup(chart,found,id);},plugins:{legend:{labels:{color:'#a9b9ae',boxWidth:10,font:{size:10}}}},scales:{x:{ticks:{color:'#809187',maxTicksLimit:7},grid:{color:'#203027'}},y:{ticks:{color:'#809187'},grid:{color:'#203027'}},y1:{position:'right',display:sets.some(s=>s.axis==='y1'),grid:{drawOnChartArea:false},ticks:{color:'#809187'}}}}});
+}
+makeChart('envChart',[{label:'Temperature °C',color:'#ffbd59'},{label:'Humidity %',color:'#42e4df',axis:'y1'}]);
+makeChart('waterChart',[{label:'Depth cm',color:'#42e4df'},{label:'Motion index',color:'#b59aff',axis:'y1'}]);
+makeChart('batteryChart',[{label:'Battery V',color:'#b59aff'}]);
+makeChart('pressureChart',[{label:'Pressure hPa',color:'#54baff'},{label:'Light lux',color:'#ffbd59',axis:'y1'}]);
+async function getJSON(url){
+ const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error(`${r.status} ${r.statusText}`);return r.json();
+}
+function unwrapLatest(j){return j?.data&&typeof j.data==='object'?j.data:j||{};}
+function renderLatest(j){
+ const d=unwrapLatest(j),s=j?.status||j?.device_status||'UNKNOWN';
+ const st=s.toString().toUpperCase();$('connection').className='pill '+(st==='ONLINE'?'online':st==='OFFLINE'?'offline':'');
+ $('connection').innerHTML='<i class="dot"></i>'+st;
+ $('lastSeen').textContent=time(j?.last_seen||j?.received_at||d?.timestamp);
+ $('firmware').textContent='Firmware '+(d.firmware_version||j.firmware_version||'—');
+ set('temperature',fmt(d.temperature,1)+' °C');set('humidity',fmt(d.humidity,1)+' %');
+ set('pressure',fmt(d.pressure,1)+' hPa');set('altitude',fmt(d.altitude,1)+' m');
+ set('waterDepth',fmt(d.water_depth_cm,1)+' cm');set('waterDepthMm',fmt(d.water_depth_mm,0)+' mm raw depth');
+ set('motion',fmt(d.water_motion_index,2));set('waterState',d.water_state||'—');set('offset',fmt(d.water_level_offset_mm,0)+' mm');
+ set('battery',fmt(d.battery_voltage,2)+' V');set('current',fmt(d.current_mA,2)+' mA');set('power',fmt(d.power_mW,2)+' mW');set('lux',fmt(d.lux,1)+' lux');
+ ['accel_x','accel_y','accel_z','gyro_x','gyro_y','gyro_z'].forEach((k,i)=>set(['ax','ay','az','gx','gy','gz'][i],fmt(d[k],4)));
+ set('imuTemp',fmt(d.imu_temperature,2));set('bus',fmt(d.bus_voltage,3)+' V');set('load',fmt(d.load_voltage,3)+' V');set('power2',fmt(d.power_mW,2)+' mW');
+ const t=d.thresholds||{};$('thresholdTable').innerHTML=['calm','ripple','moderate','strong'].map(k=>`<tr><td>${k[0].toUpperCase()+k.slice(1)}</td><td>${t[k]??'—'}</td></tr>`).join('');
+ ['calm','ripple','moderate','strong'].forEach(k=>{const el=$('threshold-'+k);if(t[k]!==undefined&&document.activeElement!==el)el.value=Number(t[k]);});
+ const c=d.calibration||{};['accel_x','accel_y','accel_z','gyro_x','gyro_y','gyro_z'].forEach((k,i)=>set(['cax','cay','caz','cgx','cgy','cgz'][i],fmt(c[k],5)));
+ $('apiState').textContent='API: connected';
+}
+function findArray(j){
+ if(Array.isArray(j))return j;
+ for(const k of ['data','history','records','results','rows','items'])if(Array.isArray(j?.[k]))return j[k];
+ if(j&&typeof j==='object'){for(const v of Object.values(j))if(Array.isArray(v))return v;}
+ return [];
+}
+function pick(o,keys){for(const k of keys){if(o?.[k]!==undefined&&o[k]!==null)return Number(o[k]);}return null;}
+function drawHistory(j){
+ const arr=findArray(j).slice().sort((a,b)=>new Date(a.timestamp||a.time||a.created_at||a.received_at)-new Date(b.timestamp||b.time||b.created_at||b.received_at));
+ if(!arr.length){$('historyMsg').textContent='No history records returned, or history response uses an unsupported shape.';return;}
+ $('historyMsg').textContent=`${arr.length} records · Last 24 hours`;
+ const labels=arr.map(o=>{const v=o.timestamp||o.time||o.created_at||o.received_at;const d=new Date(v);return isNaN(d)?String(v||''):d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});});
+ const specs=[
+  ['envChart',[['temperature',['temperature','temp']],['humidity',['humidity','relative_humidity']]]],
+  ['waterChart',[['water_depth_cm',['water_depth_cm','depth_cm']],['water_motion_index',['water_motion_index','motion_index']]]],
+  ['batteryChart',[['battery_voltage',['battery_voltage','battery_v']]]],
+  ['pressureChart',[['pressure',['pressure','pressure_hpa']],['lux',['lux','light']]]]
+ ];
+ specs.forEach(([id,series])=>{const c=charts[id];if(!c)return;c.data.labels=labels;c.data.datasets.forEach((ds,i)=>{const key=series[i][0],aliases=series[i][1];ds.data=arr.map(o=>{const nested=o.data&&typeof o.data==='object'?o.data:o;return pick(nested,aliases);});});c.update();});
+}
+let liveBusy=false,historyBusy=false;
+async function refreshLive(){
+ if(liveBusy)return;liveBusy=true;$('apiState').textContent='API: updating';
+ const results=await Promise.allSettled([getJSON(API.latest),getJSON(API.status)]);
+ if(results[0].status==='fulfilled'){renderLatest(results[0].value);}else{$('apiState').textContent='API: latest error';$('connection').className='pill offline';$('connection').innerHTML='<i class="dot"></i>API ERROR';}
+ if(results[1].status==='fulfilled'){
+   const stData=results[1].value;const state=stData.status||stData.device_status||stData.reported_status;
+   if(state){const st=String(state).toUpperCase();$('connection').className='pill '+(st==='ONLINE'?'online':st==='OFFLINE'?'offline':'');$('connection').innerHTML='<i class="dot"></i>'+st;}
+ }
+ liveBusy=false;
+}
+async function refreshHistory(){
+ if(historyBusy)return;historyBusy=true;
+ try{drawHistory(await getJSON(API.history));}catch(e){$('historyMsg').textContent='History API error: '+e.message;}finally{historyBusy=false;}
+}
+async function refresh(){await Promise.all([refreshLive(),refreshHistory()]);}
+$('refreshBtn').addEventListener('click',refresh);
+async function postDeviceCommand(body){
+ const r=await fetch(API.command,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const raw=await r.text();let parsed;try{parsed=JSON.parse(raw);}catch{parsed=raw;}
+ if(!r.ok)throw new Error(`HTTP ${r.status}: ${typeof parsed==='string'?parsed:JSON.stringify(parsed)}`);
+ return parsed;
+}
+$('calibrateBtn').addEventListener('click',async()=>{
+ if(!confirm('Start IMU calibration now? Keep the device still and level for approximately 10 seconds.'))return;
+ const btn=$('calibrateBtn');btn.disabled=true;$('calibrationStatus').textContent='Sending calibration command…';
+ try{
+  const result=await postDeviceCommand({action:'calibrate'});
+  $('calibrationStatus').textContent='Command accepted by server. Device calibration may take about 10 seconds.';
+  $('commandResponse').textContent=JSON.stringify(result,null,2);
+ }catch(e){$('calibrationStatus').textContent='Failed: '+e.message;}
+ finally{btn.disabled=false;}
+});
+document.querySelectorAll('.save-threshold').forEach(btn=>btn.addEventListener('click',async()=>{
+ const name=btn.dataset.threshold, value=Number($('threshold-'+name).value);
+ const order=['calm','ripple','moderate','strong'], idx=order.indexOf(name);
+ if(!Number.isFinite(value)||value<0){$('status-'+name).textContent='Enter a valid non-negative number.';return;}
+ const values=order.map(k=>Number($('threshold-'+k).value));
+ if(values.some(v=>!Number.isFinite(v))||values.some((v,i)=>i>0&&v<=values[i-1])){
+  $('status-'+name).textContent='Invalid range: thresholds must increase Calm < Ripple < Moderate < Strong.';return;
+ }
+ btn.disabled=true;$('status-'+name).textContent='Saving…';
+ try{
+  const result=await postDeviceCommand({action:'set_threshold',name,value});
+  $('status-'+name).textContent='Saved command accepted · '+value;
+  $('commandResponse').textContent=JSON.stringify(result,null,2);
+  setTimeout(refresh,700);
+ }catch(e){$('status-'+name).textContent='Failed: '+e.message;}
+ finally{btn.disabled=false;}
+}));
+$('sendCommand').addEventListener('click',async()=>{
+ $('commandError').textContent='';$('commandResponse').textContent='Sending…';
+ let body;try{body=JSON.parse($('commandBody').value);}catch(e){$('commandError').textContent='Invalid JSON: '+e.message;$('commandResponse').textContent='Not sent.';return;}
+ try{
+  const r=await fetch(API.command,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const t=await r.text();let out;try{out=JSON.stringify(JSON.parse(t),null,2);}catch{out=t;}
+  $('commandResponse').textContent=`HTTP ${r.status}\n${out}`;
+ }catch(e){$('commandResponse').textContent='Request failed: '+e.message+'\\nCheck API CORS and server availability.';}
+});
+refresh();setInterval(refreshLive,1000);setInterval(refreshHistory,30000);
+document.addEventListener('click',e=>{if(!e.target.closest('canvas')&&!e.target.closest('#chartPopup'))$('chartPopup').classList.remove('show');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('chartPopup').classList.remove('show');});
+</script>
+</body>
+</html>
